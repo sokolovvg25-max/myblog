@@ -47,6 +47,9 @@ class Article(models.Model):
                                  on_delete=models.CASCADE)
     objects = models.Manager()
 
+    views = models.PositiveIntegerField('Перегляди', default=0)
+    likes = models.PositiveIntegerField('Вподобання', default=0)
+
     class Meta:
         ordering = ['-pub_date']
         verbose_name = u'Публікація'
@@ -90,3 +93,23 @@ class ArticleImage(models.Model):
     @property
     def filename(self):
         return self.image.name.rsplit('/', 1)[-1]
+
+class Comment(models.Model):
+    article = models.ForeignKey(
+        Article,
+        verbose_name='Публікація',
+        related_name='comments',
+        on_delete=models.CASCADE
+    )
+    author_name = models.CharField('Ім’я автора', max_length=100)
+    text = models.TextField('Текст коментаря')
+    created_at = models.DateTimeField('Дата створення', auto_now_add=True)
+    is_active = models.BooleanField('Активний', default=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Коментар'
+        verbose_name_plural = 'Коментарі'
+
+    def __str__(self):
+        return f'{self.author_name}: {self.text[:30]}'
